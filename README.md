@@ -3,94 +3,100 @@
 [![Telegram](https://img.shields.io/badge/Telegram-%40JanzebBlockdev-26A5E4?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/JanzebBlockdev)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg?style=for-the-badge)](LICENSE)
 [![Chains](https://img.shields.io/badge/Chains-EVM%20%7C%20Solana%20%7C%20TRON%20%7C%20TON-6366F1?style=for-the-badge)](#supported-blockchains--token-standards)
+[![Stablecoins](https://img.shields.io/badge/Tokens-USDT%20%7C%20USDC%20%7C%20Native-0EA5E9?style=for-the-badge)](#supported-blockchains--token-standards)
 
-A production-oriented, non-custodial **multi-chain escrow and atomic revenue-splitting engine** supporting **EVM networks** (Ethereum, Arbitrum, Base, Optimism, Polygon, BNB Chain), **Solana (SVM)**, **TRON (TVM)**, and an extensible adapter layer for **TON** and **Move-based chains (Sui / Aptos)**.
+Enterprise-grade, non-custodial **multi-chain crypto escrow and automated split-payment smart contracts** engineered for **Ethereum, Base, Arbitrum, Polygon, BNB Smart Chain (BSC), Solana (SPL / Token-2022), TRON (USDT TRC-20), and TON**.
 
-Designed for Web3 marketplaces, SaaS platforms, freelance networks, and cross-border booking systems accepting **USDT, USDC, and native gas tokens** with programmable fee splits (e.g., `20%` Platform Treasury / `80%` Merchant Wallet), permissionless timeout refunds, and multi-sig dispute resolution.
+Built for Web3 marketplaces, freelance & gig platforms, P2P / OTC escrow desks, SaaS billing, and cross-border booking systems that need **trustless USDT/USDC escrow**, **instant atomic revenue splitting** (e.g., `20%` Platform Fee / `80%` Seller Payout), **exchange-friendly (CEX) deposit addresses**, **permissionless timeout refunds**, and **multi-sig dispute resolution**.
+
+> Looking to deploy or customize a multi-chain crypto payment gateway, USDT TRC-20 / ERC-20 / SPL escrow, or automated split-payment platform? **[Message @JanzebBlockdev on Telegram](https://t.me/JanzebBlockdev)**
+
+---
+
+## Why This Multi-Chain Escrow Architecture?
+
+- **True Non-Custodial Settlement:** Funds are locked inside immutable on-chain smart contracts (EVM/TRON) or Program Derived Addresses (Solana PDAs) — never held in a centralized hot wallet.
+- **Atomic Split Payouts in One Transaction:** On confirmation, the contract distributes `platformFeeBps` directly to your Platform Treasury and the net payout to the Merchant/Seller in a single atomic transaction.
+- **Accept Payments Directly from Exchanges (Binance, OKX, Bybit):** Deterministic keyless `CREATE2` deposit forwarders (EVM & TRON) and per-order PDA vaults (Solana) generate a unique deposit address per order so buyers can pay via CEX withdrawals or QR codes without connecting a browser wallet.
+- **Direct Web3 Wallet Checkout:** Seamless support for MetaMask, WalletConnect, Rabby, Phantom, Solflare, and TronLink.
+- **Permissionless Timeout Refunds:** Every order embeds an immutable `confirmDeadline`. If a merchant fails to confirm delivery before expiry, the buyer (or any relayer) can trigger an on-chain refund trustlessly.
+- **3-of-5 Multi-Sig Dispute Arbitration:** Contested orders freeze funds on-chain until an authorized Multi-Sig arbiter (`Safe` on EVM, `Squads` on Solana, `3-of-5 Multi-Sig` on TRON) executes a custom basis-point (`bps`) split.
+- **Finality-First & Stablecoin-Quirk Safe:** Handles non-standard `USDT` return values on Ethereum/TRON, per-chain token decimal differences (`18` decimals on BSC vs `6` on Ethereum/Solana/TRON), and balance-delta accounting.
 
 ---
 
 ## Supported Blockchains & Token Standards
 
-| Ecosystem | Networks | Token Standards | Deposit & Escrow Mechanism |
+| Blockchain Ecosystem | Supported Networks | Token Standards | Escrow & Split Mechanism |
 | :--- | :--- | :--- | :--- |
-| **EVM** | Ethereum, Arbitrum, Base, Optimism, Polygon, BNB Chain | ERC-20 (`USDT`, `USDC`, `DAI`) + Native (`ETH`, `BNB`, `POL`) | `CREATE2` Forwarders (CEX/QR) + `Permit2` / `approve + deposit` (`EscrowVault.sol`) |
-| **Solana (SVM)** | Solana Mainnet / Devnet | SPL & Token-2022 (`USDC`, `USDT`) + Native `SOL` | Deterministic Per-Order PDA Vaults & ATAs (Anchor Program) |
-| **TRON (TVM)** | TRON Mainnet / Nile Testnet | TRC-20 (`USDT`, `USDC`) + `TRX` | Keyless `CREATE2` Forwarders + Stake 2.0 / Energy Rental (`TronEscrowVault.sol`) |
-| **TON** *(Extensible)* | TON Mainnet / Testnet | Jettons (`USDT`) + `TON` | Bounceable Jetton Wallet Escrow (Tact / FunC) |
+| **EVM** | Ethereum, Base, Arbitrum, Optimism, Polygon, BNB Chain | ERC-20 (`USDT`, `USDC`, `DAI`) & Native (`ETH`, `BNB`, `POL`) | `EscrowVault.sol` + `CREATE2` `DepositForwarderFactory.sol` |
+| **Solana (SVM)** | Solana Mainnet / Devnet | SPL & Token-2022 (`USDC`, `USDT`) & Native `SOL` | Rust / Anchor `escrow_vault` PDA Vaults + Rent Reclaim |
+| **TRON (TVM)** | TRON Mainnet / Nile Testnet | TRC-20 (`USDT`, `USDC`) & `TRX` | `TronEscrowVault.sol` + Stake 2.0 / Energy & 1-Sun Optimization |
+| **TON** *(Extensible)* | TON Mainnet / Testnet | Jettons (`USDT`) & `TON` | Unified `IChainEscrowAdapter` Jetton Escrow |
 
 ---
 
-## Key Capabilities
+## Real-World Use Cases
 
-- **Chain-Agnostic Order State Machine:** Every order shares one canonical lifecycle (`AWAITING_PAY` → `FUNDED` → `SETTLED` / `REFUNDED` / `DISPUTED` → `RESOLVED`) regardless of which blockchain the buyer pays on.
-- **Dual-Mode Checkout (CEX / Exchange + Web3 Wallet):**
-  - **Exchange / QR Withdrawals:** Deterministic per-order deposit addresses (`CREATE2` on EVM/TRON, PDAs/ATAs on Solana) so users can pay directly from Binance, OKX, Bybit, or any mobile wallet.
-  - **Direct Web3 Checkout:** Supports MetaMask / WalletConnect / EIP-2612 & Permit2 (EVM), Phantom / Solflare (Solana), and TronLink (TRON).
-- **Atomic Split Settlement:** Distributes locked funds on confirmation (e.g., `20%` Platform Treasury / `80%` Merchant Wallet) in a single atomic on-chain transaction/instruction.
-- **Permissionless Timeout Refunds & Multi-Sig Arbitration:** Enforces an on-chain confirmation deadline for trustless auto-refunds and routes contested orders to a threshold Multi-Sig arbiter (`Safe` / `Squads` / TRON 3-of-5).
-- **Finality-Aware Indexers & Double-Entry Ledger:** Chain-specific finality guards (EVM finalized blocks, Solana `finalized` commitment, TRON 19 solidified blocks) backed by an idempotent PostgreSQL ledger.
+- **Freelance & Digital Service Marketplaces:** Hold client USDT/USDC in escrow until milestone approval, then split platform commission and freelancer payout automatically.
+- **E-Commerce & Cross-Border Booking Platforms:** Lock customer payments from any chain or CEX withdrawal, auto-refund on merchant no-show, and settle instantly on fulfillment.
+- **P2P / OTC Crypto Escrow & Digital Asset Marketplaces:** Protect buyers and sellers with immutable payout addresses, finality verification, and multi-sig arbitration.
+- **Multi-Vendor SaaS & Affiliate Revenue Sharing:** Route incoming crypto subscriptions or invoice payments across treasury, vendor, and partner wallets with zero manual accounting.
 
 ---
 
-## Repository Structure
+## Security & Engineering Standards
 
-```text
-multichain-escrow-split/
-├── contracts/
-│   ├── evm/                  # Solidity (^0.8.24) Foundry/Hardhat contracts (EscrowVault, ForwarderFactory)
-│   ├── solana/               # Rust / Anchor SVM escrow program (PDA vaults & atomic SPL split)
-│   ├── tron/                 # Solidity (^0.8.20) TVM contracts + Stake 2.0 / Energy optimizations
-│   └── ton/                  # TON Jetton escrow module (Phase 4 adapter)
-├── backend/
-│   ├── chain-adapters/       # Unified IChainEscrowAdapter interface (quote, deposit address, settle, refund)
-│   ├── indexers/             # Chain-specific finality watchers & event parsers (EVM, Solana, TRON)
-│   ├── relayers/             # Gas sponsorship, TRON Energy rental, Solana priority-fee & sweep relayers
-│   ├── ledger/               # Double-entry PostgreSQL ledger & webhook outbox
-│   └── api/                  # REST API for orders, quotes, merchant payouts, and disputes
-├── frontend/                 # Multi-chain Checkout UI (Chain/Token picker, QR/CEX timer, Wallet connect)
-├── packages/
-│   └── shared-types/         # Canonical ChainId registry, token decimals, order state types
-├── docs/
-│   ├── ARCHITECTURE.md       # Unified state machine, VM architectures & security controls
-│   └── CHAIN_MATRIX.md       # Finality, fee optimization, and token-quirk specs per blockchain
-├── .gitignore
-├── LICENSE                   # MIT License
-└── README.md
+- **Checks-Effects-Interactions & Reentrancy Guards:** State transitions occur before external token transfers; every mutable entrypoint is protected against reentrancy.
+- **Immutable Order Economics:** `buyerRefund`, `merchantWallet`, `token`, `amount`, and `platformFeeBps` are locked per `orderId` at deposit time and cannot be altered by admins.
+- **Idempotent Double-Entry Accounting:** Ledger entries and webhooks key off `(chainId, txHash, eventIndex)` alongside chain finality checks (Ethereum finalized epochs, Solana `finalized` commitment, TRON 19 solidified blocks).
+- **Zero-Float Integer Math:** All split calculations use strict `bigint` / `uint256` / `u64` basis-point math (`10,000 bps = 100%`) to eliminate rounding drift.
+
+---
+
+## Quick Verification (Shared Multi-Chain Core)
+
+Run the unit test suite for the canonical multi-chain registry, address validators, and integer split-math engine (requires Node.js 22+):
+
+```bash
+node --test packages/shared-types/test/shared-types.test.ts
 ```
 
----
-
-## Implementation Roadmap
-
-1. **Phase 1 — Core Smart Contracts & Programs:**
-   - Implement & unit-test `contracts/evm` (Foundry) on Sepolia / Base Sepolia.
-   - Implement & test `contracts/solana` (Anchor) on Solana Devnet.
-   - Implement & test `contracts/tron` on TRON Nile Testnet.
-2. **Phase 2 — Chain Adapters, Indexers & Relayers:**
-   - Build `packages/shared-types` and `backend/chain-adapters` (`IChainEscrowAdapter`).
-   - Implement finality-aware indexers, double-entry PostgreSQL ledger, and gas/Energy relayers.
-3. **Phase 3 — Multi-Chain Checkout UI & Dashboards:**
-   - Build chain/token selector UI, CEX withdrawal countdown + QR view, and wallet adapters (Wagmi/Viem, Solana Wallet Adapter, TronWeb).
-4. **Phase 4 — Additional Chain Extensions:**
-   - Add TON Jetton and Sui/Aptos Move adapters via `IChainEscrowAdapter`.
-
----
-
-## Documentation
-
+Explore the technical specifications:
 - [System Architecture & Security Specification](docs/ARCHITECTURE.md)
-- [Multi-Chain Specification Matrix](docs/CHAIN_MATRIX.md)
+- [Multi-Chain Network, Finality & Gas Matrix](docs/CHAIN_MATRIX.md)
 
 ---
 
-## Contact & Custom Integration
+## Frequently Asked Questions (FAQ)
 
-Need a custom multi-chain escrow deployment, payment gateway integration, or marketplace smart contract architecture? Reach out directly on Telegram:
+<details>
+<summary><strong>Can buyers pay from Binance, Bybit, or OKX without a Web3 wallet?</strong></summary>
 
-- **Telegram:** [@JanzebBlockdev](https://t.me/JanzebBlockdev) *(Click to message directly)*
+Yes. Each order generates a deterministic deposit address (`CREATE2` forwarder on EVM/TRON or a per-order PDA/ATA on Solana). Buyers simply withdraw USDT or USDC from their exchange to that address, and the relayer/contract verifies finality and locks the funds into escrow.
+</details>
 
-[![Chat on Telegram](https://img.shields.io/badge/Message%20on%20Telegram-%40JanzebBlockdev-26A5E4?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/JanzebBlockdev)
+<details>
+<summary><strong>How does the smart contract handle different USDT decimals across chains?</strong></summary>
+
+The canonical registry in `packages/shared-types` tracks exact token decimals per chain (for example, `18` decimals for BSC `USDT`/`USDC` versus `6` decimals for Ethereum, Arbitrum, Polygon, Solana, and TRON) and validates addresses strictly per VM family.
+</details>
+
+<details>
+<summary><strong>What happens if the merchant never delivers or goes offline?</strong></summary>
+
+Every escrow order has an on-chain `confirmDeadline`. Once that timestamp passes without settlement or an active dispute, anyone (the buyer or an automated relayer) can execute a permissionless timeout refund returning 100% of locked funds to `buyerRefund`.
+</details>
+
+---
+
+## Custom Development & Client Support
+
+Need a **custom multi-chain crypto escrow system**, **USDT TRC-20 / ERC-20 / Solana split-payment integration**, **Web3 checkout UI**, or **smart contract audit-ready deployment** for your marketplace or platform?
+
+- **Direct Telegram:** **[https://t.me/JanzebBlockdev](https://t.me/JanzebBlockdev)** (`@JanzebBlockdev`)
+
+[![Contact @JanzebBlockdev on Telegram](https://img.shields.io/badge/Hire%20%2F%20Consult%20on%20Telegram-%40JanzebBlockdev-26A5E4?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/JanzebBlockdev)
 
 ---
 
