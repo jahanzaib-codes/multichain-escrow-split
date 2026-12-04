@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Website Checkout Integration Demo — Multi-Chain Crypto Escrow</title>
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: radial-gradient(circle at top, #1e1b4b 0%, #020617 60%);
+        color: #f8fafc;
+        font-family: Inter, system-ui, -apple-system, sans-serif;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 32px 16px;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 32px;
+        max-width: 980px;
+        width: 100%;
+        align-items: start;
+      }
+      .store-panel {
+        background: rgba(15, 23, 42, 0.75);
+        border: 1px solid #1e293b;
+        border-radius: 16px;
+        padding: 28px;
+      }
+      .badge {
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 700;
+        color: #818cf8;
+        background: rgba(99, 102, 241, 0.14);
+        padding: 4px 10px;
+        border-radius: 999px;
+      }
+      h1 {
+        font-size: 26px;
+        margin: 14px 0 10px;
+      }
+      p {
+        color: #94a3b8;
+        line-height: 1.6;
+        font-size: 14px;
+      }
+      .item {
+        margin-top: 20px;
+        padding: 14px;
+        border-radius: 12px;
+        background: #020617;
+        border: 1px solid #1e293b;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .cta-link {
+        display: inline-block;
+        margin-top: 18px;
+        padding: 10px 14px;
+        border-radius: 10px;
+        background: #0ea5e9;
+        color: #fff;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="layout">
+      <section class="store-panel">
+        <span class="badge">Live Website Integration Demo</span>
+        <h1>Apex SaaS &amp; Marketplace Checkout</h1>
+        <p>
+          Example storefront embedding the non-custodial multi-chain crypto escrow widget. Buyers can
+          pay with USDT, USDC, or native assets across EVM, Solana, TRON, and TON via CEX transfer
+          or Web3 wallet, while platform and vendor revenue split automatically on-chain.
+        </p>
+        <div class="item">
+          <div>
+            <strong>Pro Marketplace Order #4821</strong>
+            <div style="font-size: 12px; color: #94a3b8">Escrow protected • 2.50% gateway fee</div>
+          </div>
+          <strong>$149.00</strong>
+        </div>
+        <a class="cta-link" href="https://t.me/JanzebBlockdev" target="_blank" rel="noopener noreferrer">
+          Custom Website Integration — @JanzebBlockdev
+        </a>
+      </section>
+
+      <section id="escrow-checkout-root"></section>
+    </main>
+
+    <script type="module">
+      import { mountEscrowCheckout } from '../sdk/escrow-checkout.js';
+
+      mountEscrowCheckout('#escrow-checkout-root', {
+        demoMode: true,
+        defaultChainId: 'eip155:8453',
+        amountDisplay: '149.00',
+        platformFeeBps: 250,
+        merchantWallet: '0x2222222222222222222222222222222222222222',
+        platformTreasury: '0x3333333333333333333333333333333333333333'
+      });
+    </script>
+  </body>
+</html>
