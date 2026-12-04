@@ -28,10 +28,10 @@ describe('shared-types chain registry & address validation', () => {
 });
 
 describe('escrow split calculation & state machine', () => {
-  it('splits 100.000000 USDT at 20% fee without rounding drift', () => {
-    const split = calculateSplitAmounts(100_000_000n, 2000);
-    assert.equal(split.platformFeeAtomic, 20_000_000n);
-    assert.equal(split.merchantNetAtomic, 80_000_000n);
+  it('splits 100.000000 USDT at 2.5% gateway fee without rounding drift', () => {
+    const split = calculateSplitAmounts(100_000_000n, 250);
+    assert.equal(split.platformFeeAtomic, 2_500_000n);
+    assert.equal(split.merchantNetAtomic, 97_500_000n);
     assert.equal(split.platformFeeAtomic + split.merchantNetAtomic, split.totalAtomic);
   });
 
