@@ -13,6 +13,10 @@ dist/
 out/
 typechain-types/
 coverage/
+target/
+.anchor/
+test-ledger/
+.turbo/
 
 # Environment & Secrets
 .env
