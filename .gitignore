@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Build & Contract Artifacts
+artifacts/
+cache/
+build/
+dist/
+out/
+typechain-types/
+coverage/
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+logs/
+*.log
